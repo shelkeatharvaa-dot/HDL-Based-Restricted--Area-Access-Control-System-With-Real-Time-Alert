@@ -1,6 +1,5 @@
 # HDL-Based-Restricted--Area-Access-Control-System-With-Real-Time-Alert 
 HDL-Based Restricted Area Access Control System is a password-based security project implemented using VHDL on the Altera MAX II EPM240 CPLD. It uses a 4×3 keypad for password entry, a relay for door locking/unlocking, LEDs for access indication, and a buzzer for unauthorized access alerts. The system provides reliable and secure access control for restricted areas.
-# HDL-Based Restricted-Area Access Control System with Real-Time Alert
 
 ## Features
 
