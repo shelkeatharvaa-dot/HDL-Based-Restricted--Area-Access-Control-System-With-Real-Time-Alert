@@ -1,0 +1,157 @@
+lock (
+ input wire clk, // 50 MHz clock
+ input wire reset_n, // Active-low reset
+ input wire [2:0] col, // 3 keypad columns
+ output reg [3:0] row, // 4 keypad rows
+ output reg relay_in, // Relay control
+ output reg buzzer, // Buzzer driver
+ inout wire lcd_sda, // I2C LCD SDA
+ output wire lcd_scl // I2C LCD SCL
+);
+ localparam [15:0] PASSWORD = 16'h1234;
+ localparam IDLE = 2'd0;
+ localparam UNLOCKED = 2'd1;
+ localparam WRONG = 2'd2;
+ reg [1:0] state;
+ reg [15:0] scan_count;
+ reg [1:0] scan_row;
+47
+ reg [3:0] key_value;
+ reg key_valid;
+ reg key_pressed;
+ reg [15:0] debounce_count;
+ always @(posedge clk or negedge reset_n) begin
+ if (!reset_n) begin
+ scan_count <= 0;
+ scan_row <= 0;
+ row <= 4'b1110;
+ end else begin
+ if (scan_count == 16'd49999) begin
+ scan_count <= 0;
+ scan_row <= scan_row + 1'b1;
+ case (scan_row)
+ 2'd0: row <= 4'b1110;
+ 2'd1: row <= 4'b1101;
+ 2'd2: row <= 4'b1011;
+ 2'd3: row <= 4'b0111;
+ endcase
+ end else begin
+ scan_count <= scan_count + 1'b1;
+ end
+ end
+ end
+ always @(*) begin
+ key_value = 4'hF;
+ key_valid = 1'b0;
+ case (row)
+ 4'b1110: begin
+ if (col == 3'b110) begin key_value=1; key_valid=1; end
+ else if (col == 3'b101) begin key_value=2; key_valid=1; end
+ else if (col == 3'b011) begin key_value=3; key_valid=1; end
+ end
+ 4'b1101: begin
+ if (col == 3'b110) begin key_value=4; key_valid=1; end
+ else if (col == 3'b101) begin key_value=5; key_valid=1; end
+ else if (col == 3'b011) begin key_value=6; key_valid=1; end
+ end
+ 4'b1011: begin
+ if (col == 3'b110) begin key_value=7; key_valid=1; end
+ else if (col == 3'b101) begin key_value=8; key_valid=1; end
+ else if (col == 3'b011) begin key_value=9; key_valid=1; end
+ end
+ 4'b0111: begin
+ if (col == 3'b110) begin key_value=4'hA; key_valid=1; end
+48
+ else if (col == 3'b101) begin key_value=0; key_valid=1; end
+ else if (col == 3'b011) begin key_value=4'hB; key_valid=1; end
+ end
+ endcase
+ end
+ reg key_valid_d;
+ reg key_event;
+ always @(posedge clk or negedge reset_n) begin
+ if (!reset_n) begin
+ key_valid_d <= 0;
+ key_event <= 0;
+ debounce_count <= 0;
+ end else begin
+ key_event <= 0;
+ if (key_valid && !key_valid_d) begin
+ key_event <= 1;
+ end
+ key_valid_d <= key_valid;
+ end
+ end
+ reg [15:0] entered_password;
+ reg [2:0] digit_count;
+ reg [27:0] timer_count;
+ reg [25:0] buzzer_count;
+ reg [1:0] display_status;
+ always @(posedge clk or negedge reset_n) begin
+ if (!reset_n) begin
+ entered_password <= 0;
+ digit_count <= 0;
+ timer_count <= 0;
+ buzzer_count <= 0;
+ relay_in <= 1'b1;
+ buzzer <= 1'b0;
+ state <= IDLE;
+ display_status <= 0;
+ end else begin
+ case (state)
+ IDLE: begin
+ relay_in <= 1'b1;
+ buzzer <= 1'b0;
+ if (key_event) begin
+ if (key_value == 4'hA) begin
+ entered_password <= 0;
+ digit_count <= 0;
+ end
+ else if (key_value <= 9) begin
+49
+ entered_password <=
+ {entered_password[11:0], key_value};
+ digit_count <= digit_count + 1'b1;
+ if (digit_count == 3) begin
+ if ({entered_password[11:0], key_value}
+ == PASSWORD) begin
+ state <= UNLOCKED;
+ timer_count <= 0;
+ end else begin
+ state <= WRONG;
+ buzzer_count <= 0;
+ end
+ entered_password <= 0;
+ digit_count <= 0;
+ end
+ end
+ end
+ end
+ UNLOCKED: begin
+ relay_in <= 1'b0; // Active-low relay module
+ if (timer_count >= 28'd149999999) begin
+ timer_count <= 0;
+ relay_in <= 1'b1;
+ state <= IDLE;
+ end else begin
+ timer_count <= timer_count + 1'b1;
+ end
+ end
+ WRONG: begin
+ relay_in <= 1'b1;
+ buzzer <= 1'b1;
+ if (buzzer_count >= 26'd24999999) begin
+ buzzer <= 1'b0;
+ buzzer_count <= 0;
+ state <= IDLE;
+ end else begin
+ buzzer_count <= buzzer_count + 1'b1;
+ end
+ end
+ default: state <= IDLE;
+ endcase
+ end
+ end
+ assign lcd_sda = 1'bz;
+ assign lcd_scl = 1'b1;
+endmodule
