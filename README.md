@@ -1,66 +1,67 @@
-# HDL-Based-Restricted--Area-Access-Control-System-With-Real-Time-Alert 
-HDL-Based Restricted Area Access Control System is a password-based security project implemented using VHDL on the Altera MAX II EPM240 CPLD. It uses a 4×3 keypad for password entry, a relay for door locking/unlocking, LEDs for access indication, and a buzzer for unauthorized access alerts. The system provides reliable and secure access control for restricted areas.
+# 🔐 Smart Restricted Area Access Control System
 
-## Features
+### HDL-Based Digital Door Security Using Altera MAX II CPLD
 
-- Password-based door security system
-- 4×3 matrix keypad for password entry
-- Automatic password verification
-- Relay-based door locking and unlocking
-- 16×2 I2C LCD display
-- Buzzer alert after three incorrect attempts
-- Password-change facility
-- Automatic door unlocking for a predefined time
+## 📌 About the Project
 
-## Hardware Components
+This project develops a smart electronic door security system using an Altera MAX II EPM240 CPLD. It allows authorized users to unlock a restricted area using a password. The system automatically verifies the password, controls the door lock and generates an alert when unauthorized access is attempted.
 
-| Component | Quantity |
-|---|---:|
-| Altera MAX II EPM240 CPLD | 1 |
-| 4×3 Matrix Keypad | 1 |
-| 16×2 LCD Display | 1 |
-| PCF8574T I2C Module | 1 |
-| Relay Module | 1 |
-| Solenoid Door Lock | 1 |
-| Buzzer | 1 |
-| 12V Power Supply | 1 |
-| Connecting Wires | As required |
+## ⚙️ System Capabilities
 
-## Software Requirements
+- Secure password authentication through a 4×3 keypad.
+- Real-time password processing using CPLD logic.
+- Automatic door locking and unlocking.
+- LCD-based status and message display.
+- Security alert after three consecutive wrong attempts.
+- Password modification through the keypad.
 
-- Quartus II 13.0 SP1
-- Verilog HDL
-- USB-Blaster Programmer
+## 🔩 Core Hardware
 
-## Working Principle
+| Component | Purpose |
+|---|---|
+| EPM240 CPLD | Main processing and control unit |
+| 4×3 Keypad | Password input |
+| 16×2 I2C LCD | User information display |
+| Relay Module | Door lock switching |
+| Solenoid Lock | Physical door control |
+| Buzzer | Unauthorized access alert |
+| PCF8574T | LCD I2C interfacing |
 
-1. The user enters a password using the 4×3 keypad.
-2. CPLD detects and processes the entered password.
-3. The system compares it with the stored password.
-4. If correct, the relay activates and unlocks the door.
-5. If incorrect, access is denied.
-6. After three consecutive incorrect attempts, the buzzer generates an alert.
-7. The LCD displays system messages and status.
+## 🧠 How the System Works
 
-## Repository Structure
+**INPUT → PROCESSING → AUTHENTICATION → ACTION**
 
-- `src/` - HDL source code
-- `hardware/` - Hardware connections and component details
-- `docs/` - Circuit diagrams and project photographs
-- `README.md` - Project documentation
+1. **Input:** User enters a security password.
+2. **Processing:** CPLD scans the keypad and collects the digits.
+3. **Authentication:** Entered password is compared with the stored password.
+4. **Authorized:** Relay activates and the solenoid lock unlocks the door.
+5. **Unauthorized:** Access is denied and the system counts incorrect attempts.
+6. **Alert:** Buzzer activates after three consecutive incorrect attempts.
 
-## Future Improvements
+## 💻 Development Environment
 
-- Fingerprint authentication
-- RFID-based access control
-- Mobile application integration
-- Remote security monitoring
-- Multiple-door access control
+- Hardware Description Language: Verilog HDL
+- Development Platform: Altera MAX II EPM240 CPLD
+- Design Software: Quartus II 13.0 SP1
+- Programming Interface: USB-Blaster (JTAG)
+- Display Communication: I2C
 
-## Authors
+## 🚀 Future Development
 
+- RFID and fingerprint-based authentication.
+- IoT-based security monitoring.
+- Mobile-based door access.
+- Multi-user password management.
+- Remote access notifications.
+
+## 🎯 Project Objective
+
+To develop a compact, reliable and hardware-based security system that improves restricted-area protection through automatic password authentication and real-time alert generation.
+
+## 👨‍💻 Project Team
+
+- Atharva Shelke
 - Vaidhavi Marawar
 - Arpita Tupe
-- Atharva Shelke
 
-Developed as a major engineering project using CPLD technology and HDL-based digital logic.
+**Domain:** Embedded Systems | Digital Electronics | CPLD | HDL Design
